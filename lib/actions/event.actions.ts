@@ -6,6 +6,7 @@ import { connectToDatabase } from "@/lib/database/mongoDB/";
 import Event from "@/lib/database/mongoDB/models/event.model";
 import User from "@/lib/database/mongoDB/models/user.model";
 import Category from "@/lib/database/mongoDB/models/category.model";
+import Order from "@/lib/database/mongoDB/models/order.model";
 import { handleError } from "@/lib/utils";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 
@@ -103,6 +104,9 @@ export async function updateEvent({ userId, event, path }: UpdateEventParams) {
 export async function deleteEvent({ eventId, path }: DeleteEventParams) {
   try {
     await connectToDatabase();
+
+    // Delete all orders associated with the event
+    await Order.deleteMany({ eventId });
 
     const deletedEvent = await Event.findByIdAndDelete(eventId);
     if (deletedEvent) revalidatePath(path);
